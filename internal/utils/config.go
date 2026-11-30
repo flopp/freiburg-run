@@ -18,7 +18,7 @@ type Config struct {
 		Lon  float64 `json:"lon"`
 	} `json:"city"`
 	Pages struct {
-		Club      bool   `json:"club"`
+		Club      string `json:"club"`
 		Parkrun   string `json:"parkrun"`
 		Support   bool   `json:"support"`
 		Watchlist bool   `json:"watchlist"`

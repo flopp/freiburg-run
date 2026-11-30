@@ -128,7 +128,6 @@ func (r *ResourceManager) CopyStaticAssets() {
 		{"static/freiburg-run-flyer.pdf", "freiburg-run-flyer.pdf"},
 		{"static/images/placeholder.png", "images/placeholder.png"},
 		{"static/images/totemann-logo.png", "images/totemann-logo.png"},
-		{"static/images/community-run.jpg", "images/community-run.jpg"},
 	}
 
 	source := utils.Path(r.SourceDir)

@@ -488,7 +488,6 @@ func (g Generator) Generate(eventsData events.Data) error {
 		return latest, nil
 	}
 	sitemap.AddCategory("Allgemein")
-	sitemap.AddCategory("Club")
 	sitemap.AddCategory("Laufveranstaltungen")
 	sitemap.AddCategory("Vergangene Laufveranstaltungen")
 	sitemap.AddCategory("Kategorien")
@@ -614,15 +613,6 @@ func (g Generator) Generate(eventsData events.Data) error {
 		fmt.Sprintf("Fehlerseite von %s", g.config.Website.Name),
 		breadcrumbsBase); err != nil {
 		return fmt.Errorf("render subpage %q: %w", "404.html", err)
-	}
-
-	if g.config.Pages.Club {
-		if err := renderSubPage("community-run/", "community-run/index.html", "club", "club", "Club",
-			fmt.Sprintf("%s Community Run", g.config.Website.Name),
-			fmt.Sprintf("%s Community Run", g.config.Website.Name),
-			breadcrumbsBase); err != nil {
-			return fmt.Errorf("render subpage %q: %w", "club.html", err)
-		}
 	}
 
 	// Render old events lists

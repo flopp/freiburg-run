@@ -125,9 +125,8 @@ This document lists implemented features of the freiburg.run project (website + 
 - Series index page with current + old series tables.
 - Series detail page with description, custom links, and associated events/groups.
 
-### 2.10 Community/Support/Info/Legal
+### 2.10 Support/Info/Legal
 
-- Optional `community-run` page with schedule, route details, map, and terms.
 - Optional support page with sponsorship/support options.
 - Info page with mission, contact options, regional links, changelog, and technical notes.
 - Impressum and Datenschutzerklaerung pages.
