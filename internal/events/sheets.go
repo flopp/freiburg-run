@@ -390,6 +390,7 @@ func fetchEvents(config utils.Config, today time.Time, eventType string, sheetNa
 			EventMeta{
 				false,
 				utils.NewName(data.Name2),
+				"",
 				nil,
 				nil,
 				nil,

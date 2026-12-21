@@ -696,7 +696,7 @@ func (g Generator) Generate(eventsData events.Data) error {
 			eventdata.Description = event.GenerateDescription()
 			slug := event.Slug()
 			fileSlug := event.SlugFile()
-			name := event.Name.Orig
+			name := event.YearName()
 			eventdata.SetNameLink(name, slug, parentBreadcrumbs, g.baseUrl)
 			if err := utils.ExecuteTemplate(g.config, "event", g.out.Join(fileSlug), eventdata.BasePath, eventdata); err != nil {
 				return fmt.Errorf("render event template to %q: %w", g.out.Join(fileSlug), err)
@@ -706,7 +706,7 @@ func (g Generator) Generate(eventsData events.Data) error {
 				if err != nil {
 					return fmt.Errorf("get lastmod for event %q: %w", event.Name.Orig, err)
 				}
-				sitemap.AddWithLastmod(slug, fileSlug, event.Name.Orig, sitemapCategory, lastmod)
+				sitemap.AddWithLastmod(slug, fileSlug, event.YearName(), sitemapCategory, lastmod)
 			}
 		}
 		return nil

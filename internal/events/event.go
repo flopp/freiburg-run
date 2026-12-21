@@ -18,6 +18,7 @@ import (
 type EventMeta struct {
 	Current      bool
 	BaseName     utils.Name
+	YearName     string
 	Siblings     []*Event
 	Prev         *Event
 	Next         *Event
@@ -207,6 +208,43 @@ func (event *Event) Slug() string {
 
 func (event *Event) SlugNoBase() string {
 	return event.slug("html")
+}
+
+func (event *Event) YearName() string {
+	// this is not a repeated event -> return original name
+	if event.Meta.BaseName.Sanitized == "" {
+		return event.Name.Orig
+	}
+
+	// we don't have a year -> return original name
+	year := event.Time.Year()
+	if year == 0 {
+		return event.Name.Orig
+	}
+
+	// name already has the year -> return name
+	yearStr := fmt.Sprintf("%d", year)
+	if strings.Contains(event.Name.Orig, yearStr) {
+		return event.Name.Orig
+	}
+
+	// event is not a repeated "once a year" event -> return original name
+	years := make(map[int]struct{})
+	onceAYear := true
+	for _, e := range event.Meta.Siblings {
+		y := e.Time.Year()
+		if _, exists := years[y]; exists {
+			onceAYear = false
+			break
+		}
+		years[y] = struct{}{}
+	}
+	if !onceAYear {
+		return event.Name.Orig
+	}
+
+	// append the year to the original name for repeated "once a year" events
+	return fmt.Sprintf("%s %d", event.Name.Orig, year)
 }
 
 func (event *Event) WatchlistID() string {
