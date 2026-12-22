@@ -210,7 +210,7 @@ func (event *Event) SlugNoBase() string {
 	return event.slug("html")
 }
 
-func (event *Event) YearName() string {
+func (event *Event) computeYearName() string {
 	// this is not a repeated event -> return original name
 	if event.Meta.BaseName.Sanitized == "" {
 		return event.Name.Orig
@@ -245,6 +245,18 @@ func (event *Event) YearName() string {
 
 	// append the year to the original name for repeated "once a year" events
 	return fmt.Sprintf("%s %d", event.Name.Orig, year)
+}
+
+func (event *Event) YearName() string {
+	return event.Meta.YearName
+}
+
+// PopulateYearNames computes and sets YearName for all events in the list.
+// Must be called after FindSiblings, as the computation depends on event.Meta.Siblings.
+func PopulateYearNames(eventList []*Event) {
+	for _, event := range eventList {
+		event.Meta.YearName = event.computeYearName()
+	}
 }
 
 func (event *Event) WatchlistID() string {

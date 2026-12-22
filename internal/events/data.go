@@ -110,6 +110,8 @@ func FetchData(config utils.Config, today time.Time, client googlesheetswrapper.
 
 	FindPrevNextEvents(data.Events)
 	FindSiblings(data.Events, today)
+	PopulateYearNames(data.Events)
+	PopulateYearNames(data.Groups)
 	data.Events, data.EventsOld = SplitEvents(data.Events)
 	data.Events = AddMonthSeparators(data.Events, today)
 	FindUpcomingNearEvents(data.Events, data.Events, 5.0, 3)
