@@ -370,9 +370,6 @@ type Generator struct {
 	now           time.Time
 	timestamp     string
 	timestampFull string
-	jsFiles       []string
-	cssFiles      []string
-	umamiScript   string
 }
 
 func NewGenerator(
@@ -380,8 +377,6 @@ func NewGenerator(
 	out utils.Path,
 	basePath string,
 	now time.Time,
-	jsFiles []string, cssFiles []string,
-	umamiScript string,
 ) Generator {
 	return Generator{
 		config:        config,
@@ -391,9 +386,6 @@ func NewGenerator(
 		now:           now,
 		timestamp:     now.Format("2006-01-02"),
 		timestampFull: now.Format("2006-01-02 15:04:05"),
-		jsFiles:       jsFiles,
-		cssFiles:      cssFiles,
-		umamiScript:   umamiScript,
 	}
 }
 
@@ -439,6 +431,13 @@ func (g Generator) Generate(eventsData events.Data) error {
 	resourceManager := resources.NewResourceManager(".", string(g.out))
 	resourceManager.CopyExternalAssets()
 	resourceManager.CopyStaticAssets()
+	if resourceManager.Error != nil {
+		return fmt.Errorf("failed to copy external assets: %v", resourceManager.Error)
+	}
+	resourceManager.CopyStaticAssets()
+	if resourceManager.Error != nil {
+		return fmt.Errorf("failed to copy static assets: %v", resourceManager.Error)
+	}
 
 	// create ics files for events
 	createCalendarsForEvents := func(eventList []*events.Event) error {

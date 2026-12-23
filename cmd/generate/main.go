@@ -9,7 +9,6 @@ import (
 
 	"github.com/flopp/freiburg-run/internal/events"
 	"github.com/flopp/freiburg-run/internal/generator"
-	"github.com/flopp/freiburg-run/internal/resources"
 	"github.com/flopp/freiburg-run/internal/utils"
 	"github.com/flopp/go-googlesheetswrapper"
 )
@@ -116,23 +115,12 @@ func main() {
 		return
 	}
 
-	resourceManager := resources.NewResourceManager(".", string(out))
-	resourceManager.CopyExternalAssets()
-	if resourceManager.Error != nil {
-		log.Fatalf("failed to copy external assets: %v", resourceManager.Error)
-	}
-	resourceManager.CopyStaticAssets()
-	if resourceManager.Error != nil {
-		log.Fatalf("failed to copy static assets: %v", resourceManager.Error)
-	}
-
 	gen := generator.NewGenerator(
 		config_data,
 		out,
 		basePath,
 		now,
-		resourceManager.JsFiles, resourceManager.CssFiles,
-		resourceManager.UmamiScript)
+	)
 	if err := gen.Generate(eventsData); err != nil {
 		log.Fatalf("failed to generate: %v", err)
 	}
