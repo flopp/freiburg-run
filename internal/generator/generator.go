@@ -136,56 +136,64 @@ func createHtaccess(config utils.Config, data events.Data, outDir utils.Path) er
 	}
 	defer destination.Close()
 
-	// redirect www to non-www
-	destination.WriteString("RewriteEngine On\n")
-	destination.WriteString("RewriteCond %{HTTP_HOST} !^" + config.Website.Domain + "$ [NC]\n")
-	destination.WriteString("RewriteRule ^(.*)$ https://" + config.Website.Domain + "/$1 [L,R=301]\n")
-
-	destination.WriteString("ErrorDocument 404 /404.html\n")
-
-	destination.WriteString("\n# redirects from Google Sheets\n")
-	for original, new := range data.Redirects {
-		destination.WriteString(fmt.Sprintf("Redirect %s %s\n", original, new))
+	var writeErr error
+	writeString := func(s string) {
+		if writeErr != nil {
+			return
+		}
+		_, writeErr = destination.WriteString(s)
 	}
 
-	destination.WriteString("\n# redirect renamed items\n")
+	// redirect www to non-www
+	writeString("RewriteEngine On\n")
+	writeString("RewriteCond %{HTTP_HOST} !^" + config.Website.Domain + "$ [NC]\n")
+	writeString("RewriteRule ^(.*)$ https://" + config.Website.Domain + "/$1 [L,R=301]\n")
+
+	writeString("ErrorDocument 404 /404.html\n")
+
+	writeString("\n# redirects from Google Sheets\n")
+	for original, new := range data.Redirects {
+		writeString(fmt.Sprintf("Redirect %s %s\n", original, new))
+	}
+
+	writeString("\n# redirect renamed items\n")
 	for _, e := range data.Events {
 		slug := e.Slug()
 		if old := e.SlugOld(); old != "" {
-			destination.WriteString(fmt.Sprintf("Redirect /%s /%s\n", old, slug))
+			writeString(fmt.Sprintf("Redirect /%s /%s\n", old, slug))
 		}
 		if slugNoBase := e.SlugNoBase(); slugNoBase != slug {
-			destination.WriteString(fmt.Sprintf("Redirect /%s /%s\n", slugNoBase, slug))
+			writeString(fmt.Sprintf("Redirect /%s /%s\n", slugNoBase, slug))
 		}
 	}
 	for _, e := range data.EventsOld {
 		slug := e.Slug()
 		if old := e.SlugOld(); old != "" {
-			destination.WriteString(fmt.Sprintf("Redirect /%s /%s\n", old, slug))
+			writeString(fmt.Sprintf("Redirect /%s /%s\n", old, slug))
 		}
 		if slugNoBase := e.SlugNoBase(); slugNoBase != slug {
-			destination.WriteString(fmt.Sprintf("Redirect /%s /%s\n", slugNoBase, slug))
+			writeString(fmt.Sprintf("Redirect /%s /%s\n", slugNoBase, slug))
 		}
 	}
 	for _, e := range data.Groups {
 		slug := e.Slug()
 		if old := e.SlugOld(); old != "" {
-			destination.WriteString(fmt.Sprintf("Redirect /%s /%s\n", old, slug))
+			writeString(fmt.Sprintf("Redirect /%s /%s\n", old, slug))
 		}
 		if slugNoBase := e.SlugNoBase(); slugNoBase != slug {
-			destination.WriteString(fmt.Sprintf("Redirect /%s /%s\n", slugNoBase, slug))
+			writeString(fmt.Sprintf("Redirect /%s /%s\n", slugNoBase, slug))
 		}
 	}
 
-	destination.WriteString("\n# redirect obsolete items\n")
+	writeString("\n# redirect obsolete items\n")
 	for _, e := range data.EventsObsolete {
-		destination.WriteString(fmt.Sprintf("Redirect /%s /\n", e.Slug()))
+		writeString(fmt.Sprintf("Redirect /%s /\n", e.Slug()))
 	}
 	for _, e := range data.GroupsObsolete {
-		destination.WriteString(fmt.Sprintf("Redirect /%s /lauftreffs.html\n", e.Slug()))
+		writeString(fmt.Sprintf("Redirect /%s /lauftreffs.html\n", e.Slug()))
 	}
 
-	return nil
+	return writeErr
 }
 
 func createManifestJSON(config utils.Config, outDir utils.Path) error {
@@ -201,28 +209,36 @@ func createManifestJSON(config utils.Config, outDir utils.Path) error {
 	}
 	defer destination.Close()
 
-	destination.WriteString("{\n")
-	destination.WriteString("    \"name\": \"" + config.Website.Name + "\",\n")
-	destination.WriteString("    \"short_name\": \"" + config.Website.Name + "\",\n")
-	destination.WriteString("    \"icons\": [\n")
-	destination.WriteString("        {\n")
-	destination.WriteString("            \"src\": \"/android-chrome-192x192.png\",\n")
-	destination.WriteString("            \"sizes\": \"192x192\",\n")
-	destination.WriteString("            \"type\": \"image/png\"\n")
-	destination.WriteString("        },\n")
-	destination.WriteString("        {\n")
-	destination.WriteString("            \"src\": \"/android-chrome-512x512.png\",\n")
-	destination.WriteString("            \"sizes\": \"512x512\",\n")
-	destination.WriteString("            \"type\": \"image/png\"\n")
-	destination.WriteString("        }\n")
-	destination.WriteString("    ],\n")
-	destination.WriteString("    \"theme_color\": \"#4455F6\",\n")
-	destination.WriteString("    \"background_color\": \"#4455F6\",\n")
-	destination.WriteString("    \"start_url\": \"" + config.Website.Url + "\",\n")
-	destination.WriteString("    \"display\": \"standalone\"\n")
-	destination.WriteString("}\n")
+	var writeErr error
+	writeString := func(s string) {
+		if writeErr != nil {
+			return
+		}
+		_, writeErr = destination.WriteString(s)
+	}
 
-	return nil
+	writeString("{\n")
+	writeString("    \"name\": \"" + config.Website.Name + "\",\n")
+	writeString("    \"short_name\": \"" + config.Website.Name + "\",\n")
+	writeString("    \"icons\": [\n")
+	writeString("        {\n")
+	writeString("            \"src\": \"/android-chrome-192x192.png\",\n")
+	writeString("            \"sizes\": \"192x192\",\n")
+	writeString("            \"type\": \"image/png\"\n")
+	writeString("        },\n")
+	writeString("        {\n")
+	writeString("            \"src\": \"/android-chrome-512x512.png\",\n")
+	writeString("            \"sizes\": \"512x512\",\n")
+	writeString("            \"type\": \"image/png\"\n")
+	writeString("        }\n")
+	writeString("    ],\n")
+	writeString("    \"theme_color\": \"#4455F6\",\n")
+	writeString("    \"background_color\": \"#4455F6\",\n")
+	writeString("    \"start_url\": \"" + config.Website.Url + "\",\n")
+	writeString("    \"display\": \"standalone\"\n")
+	writeString("}\n")
+
+	return writeErr
 }
 
 func createRobotsTxt(config utils.Config, outDir utils.Path) error {
@@ -238,11 +254,19 @@ func createRobotsTxt(config utils.Config, outDir utils.Path) error {
 	}
 	defer destination.Close()
 
-	destination.WriteString("User-agent: *\n")
-	destination.WriteString("Allow: /\n")
-	destination.WriteString("Sitemap: " + config.Website.Url + "/sitemap.xml\n")
+	var writeErr error
+	writeString := func(s string) {
+		if writeErr != nil {
+			return
+		}
+		_, writeErr = destination.WriteString(s)
+	}
 
-	return nil
+	writeString("User-agent: *\n")
+	writeString("Allow: /\n")
+	writeString("Sitemap: " + config.Website.Url + "/sitemap.xml\n")
+
+	return writeErr
 }
 
 func createLlmsTxt(config utils.Config, outDir utils.Path) error {
@@ -258,31 +282,39 @@ func createLlmsTxt(config utils.Config, outDir utils.Path) error {
 	}
 	defer destination.Close()
 
+	var writeErr error
+	writeString := func(s string) {
+		if writeErr != nil {
+			return
+		}
+		_, writeErr = destination.WriteString(s)
+	}
+
 	baseUrl := config.Website.Url
 
-	destination.WriteString("# " + config.Website.Name + "\n")
-	destination.WriteString("\n")
-	destination.WriteString("> " + config.Website.Name + " is a website listing running events and running groups in and around " + config.City.Name + " (50km radius). It strives to provide a complete and up-to-date overview of the running scene in the region.\n")
-	destination.WriteString("> The website language is German.\n")
-	destination.WriteString("\n")
-	destination.WriteString("## Key Pages\n")
-	destination.WriteString("\n")
-	destination.WriteString("- [Laufkalender (Running Events)](" + baseUrl + "/): Upcoming running events in and around " + config.City.Name + "\n")
-	destination.WriteString("- [Lauftreffs (Running Groups)](" + baseUrl + "/lauftreffs.html): Running groups and clubs in and around " + config.City.Name + "\n")
-	destination.WriteString("- [Kategorien (Categories)](" + baseUrl + "/tags.html): Event categories\n")
+	writeString("# " + config.Website.Name + "\n")
+	writeString("\n")
+	writeString("> " + config.Website.Name + " is a website listing running events and running groups in and around " + config.City.Name + " (50km radius). It strives to provide a complete and up-to-date overview of the running scene in the region.\n")
+	writeString("> The website language is German.\n")
+	writeString("\n")
+	writeString("## Key Pages\n")
+	writeString("\n")
+	writeString("- [Laufkalender (Running Events)](" + baseUrl + "/): Upcoming running events in and around " + config.City.Name + "\n")
+	writeString("- [Lauftreffs (Running Groups)](" + baseUrl + "/lauftreffs.html): Running groups and clubs in and around " + config.City.Name + "\n")
+	writeString("- [Kategorien (Categories)](" + baseUrl + "/tags.html): Event categories\n")
 	// also link some important categories: marathon, halbmarathon, 10km, traillauf:
-	destination.WriteString("	- [Marathon](" + baseUrl + "/tags/marathon.html): Marathon events\n")
-	destination.WriteString("	- [Halbmarathon](" + baseUrl + "/tags/halbmarathon.html): Half marathon events\n")
-	destination.WriteString("	- [10km](" + baseUrl + "/tags/10km.html): 10km events\n")
-	destination.WriteString("	- [Traillauf](" + baseUrl + "/tags/traillauf.html): Trail running events\n")
-	destination.WriteString("- [Sitemap](" + baseUrl + "/sitemap.html): Full sitemap\n")
-	destination.WriteString("\n")
-	destination.WriteString("## Technical\n")
-	destination.WriteString("\n")
-	destination.WriteString("- [sitemap.xml](" + baseUrl + "/sitemap.xml): XML sitemap for crawlers\n")
-	destination.WriteString("- [events.ics](" + baseUrl + "/events.ics): iCalendar feed of upcoming events\n")
+	writeString("	- [Marathon](" + baseUrl + "/tags/marathon.html): Marathon events\n")
+	writeString("	- [Halbmarathon](" + baseUrl + "/tags/halbmarathon.html): Half marathon events\n")
+	writeString("	- [10km](" + baseUrl + "/tags/10km.html): 10km events\n")
+	writeString("	- [Traillauf](" + baseUrl + "/tags/traillauf.html): Trail running events\n")
+	writeString("- [Sitemap](" + baseUrl + "/sitemap.html): Full sitemap\n")
+	writeString("\n")
+	writeString("## Technical\n")
+	writeString("\n")
+	writeString("- [sitemap.xml](" + baseUrl + "/sitemap.xml): XML sitemap for crawlers\n")
+	writeString("- [events.ics](" + baseUrl + "/events.ics): iCalendar feed of upcoming events\n")
 
-	return nil
+	return writeErr
 }
 
 func createIndexNowFile(config utils.Config, outDir utils.Path) error {
@@ -302,9 +334,17 @@ func createIndexNowFile(config utils.Config, outDir utils.Path) error {
 	}
 	defer destination.Close()
 
-	destination.WriteString(config.IndexNow.Key)
+	var writeErr error
+	writeString := func(s string) {
+		if writeErr != nil {
+			return
+		}
+		_, writeErr = destination.WriteString(s)
+	}
 
-	return nil
+	writeString(config.IndexNow.Key)
+
+	return writeErr
 }
 
 type CountryData struct {

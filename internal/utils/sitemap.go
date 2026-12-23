@@ -43,8 +43,9 @@ func (sitemap *Sitemap) AddWithLastmod(slug string, slugfile string, name string
 	})
 }
 
-func writeSitemapEntry(f *os.File, url string, timeStamp string) {
-	f.WriteString(fmt.Sprintf("<url><loc>%s</loc><lastmod>%s</lastmod></url>\n", url, timeStamp))
+func writeSitemapEntry(f *os.File, url string, timeStamp string) error {
+	_, err := f.WriteString(fmt.Sprintf("<url><loc>%s</loc><lastmod>%s</lastmod></url>\n", url, timeStamp))
+	return err
 }
 
 const dirPerms = 0770
@@ -60,8 +61,12 @@ func (sitemap Sitemap) Gen(fileName string, outDir Path) error {
 	}
 	defer f.Close()
 
-	f.WriteString("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
-	f.WriteString("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n")
+	if _, err := f.WriteString("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"); err != nil {
+		return err
+	}
+	if _, err := f.WriteString("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"); err != nil {
+		return err
+	}
 
 	for _, entry := range sitemap.Entries {
 		lastmod := entry.Lastmod
@@ -74,10 +79,14 @@ func (sitemap Sitemap) Gen(fileName string, outDir Path) error {
 			}
 		}
 
-		writeSitemapEntry(f, sitemap.BaseUrl.Join(entry.Slug), lastmod.Format("2006-01-02"))
+		if err := writeSitemapEntry(f, sitemap.BaseUrl.Join(entry.Slug), lastmod.Format("2006-01-02")); err != nil {
+			return err
+		}
 	}
 
-	f.WriteString("</urlset>")
+	if _, err := f.WriteString("</urlset>"); err != nil {
+		return err
+	}
 
 	return nil
 }
