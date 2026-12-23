@@ -1,5 +1,42 @@
 {{template "header.html" .}}
 
+{{if not .Event.IsSeparator}}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Event",
+  "name": "{{.Event.YearName}}",
+  {{if not .Event.Time.IsZero}}
+  "startDate": "{{.Event.StartDateISO}}",
+  {{end}}
+  {{if .Event.EndDateISO}}
+  "endDate": "{{.Event.EndDateISO}}",
+  {{end}}
+  "location": {
+    "@type": "Place",
+    "name": "{{.Event.Location.NameNoFlag}}",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "{{.Event.Location.City}}",
+      "addressCountry": "{{.Event.LocationCountryCode}}"
+    }{{if .Event.Location.HasGeo}},
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": {{.Event.Location.Lat}},
+      "longitude": {{.Event.Location.Lon}}
+    }{{end}}
+  },
+  {{if .Event.Details}}
+  "description": "{{.Event.Details}}",
+  {{end}}
+  "url": "{{.Canonical}}",
+  "image": "{{.Image}}",
+  "eventStatus": {{if .Event.Cancelled}}"https://schema.org/EventCancelled"{{else}}"https://schema.org/EventScheduled"{{end}},
+  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode"
+}
+</script>
+{{end}}
+
 <section class="section">
     <div class="container is-max-desktop">
         <div class="box">

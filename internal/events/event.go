@@ -277,6 +277,34 @@ func (event *Event) TimeToYMD() string {
 	return event.Time.To.Format("2006-01-02")
 }
 
+// StartDateISO returns the event start date in ISO 8601 format for schema.org
+ func (event *Event) StartDateISO() string {
+	if event.Time.From.IsZero() {
+		return ""
+	}
+	return event.Time.From.Format("2006-01-02")
+}
+
+// EndDateISO returns the event end date in ISO 8601 format for schema.org
+// Returns empty string if end date is same as start date or zero
+func (event *Event) EndDateISO() string {
+	if event.Time.To.IsZero() || event.Time.From.Equal(event.Time.To) {
+		return ""
+	}
+	return event.Time.To.Format("2006-01-02")
+}
+
+// LocationCountryCode returns the ISO country code for the event location
+func (event *Event) LocationCountryCode() string {
+	if event.Location.IsFrance() {
+		return "FR"
+	}
+	if event.Location.IsSwitzerland() {
+		return "CH"
+	}
+	return "DE"
+}
+
 func (event Event) Lastmod() (time.Time, error) {
 	if strings.TrimSpace(event.Added) != "" {
 		lastmod, err := utils.ParseDate(strings.TrimSpace(event.Added))
