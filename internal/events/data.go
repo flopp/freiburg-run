@@ -119,8 +119,12 @@ func FetchData(config utils.Config, today time.Time, client googlesheetswrapper.
 	data.EventsOld = Reverse(data.EventsOld)
 	data.EventsOld = AddMonthSeparatorsDescending(data.EventsOld)
 	ChangeRegistrationLinks(data.EventsOld)
-	data.collectTags(today)
-	data.collectSeries(today)
+	if err := data.collectTags(today); err != nil {
+		return data, fmt.Errorf("collecting tags: %w", err)
+	}
+	if err := data.collectSeries(today); err != nil {
+		return data, fmt.Errorf("collecting series: %w", err)
+	}
 	for _, event := range data.Events {
 		event.DetectDistances()
 	}

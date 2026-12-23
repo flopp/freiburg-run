@@ -430,7 +430,6 @@ func (g Generator) Generate(eventsData events.Data) error {
 	// Prepare assets
 	resourceManager := resources.NewResourceManager(".", string(g.out))
 	resourceManager.CopyExternalAssets()
-	resourceManager.CopyStaticAssets()
 	if resourceManager.Error != nil {
 		return fmt.Errorf("failed to copy external assets: %v", resourceManager.Error)
 	}
