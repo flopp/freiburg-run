@@ -1,6 +1,6 @@
 {{template "header.html" .}}
 
-{{if not .Event.IsSeparator}}
+{{if and (not .Event.IsSeparator) (not .Event.Time.IsZero)}}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
