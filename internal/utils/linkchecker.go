@@ -56,6 +56,11 @@ func (lc *LinkChecker) Check(url string) error {
 	}
 	defer resp.Body.Close()
 
+	if resp.StatusCode == 403 {
+		// URL exists but server blocked our request — not a broken link
+		return nil
+	}
+
 	if resp.StatusCode < 200 || resp.StatusCode >= 400 {
 		lc.issuesFound++
 		return fmt.Errorf("invalid URL (status code %d)", resp.StatusCode)
