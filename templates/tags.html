@@ -9,6 +9,8 @@
                 Liste aller Kategorien von aktuellen und vergangenen Laufveranstaltungen, Lauftreffs auf {{Config.Website.Name}}.
             </div>
 
+            {{range .TagGroups}}
+            <h2 class="title is-4 mt-4">{{.Title}}</h2>
             <div class="b-table">
                 <div class="table-wrapper">
                     <table class="table is-fullwidth is-narrow">
@@ -20,7 +22,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {{range .Data.Tags}}
+                            {{range .Tags}}
                             <tr>
                                 <td>
                                     <a href="{{BasePath .Slug}}">{{.Name.Orig}}</a>
@@ -37,6 +39,7 @@
                     </table>
                 </div>
             </div>
+            {{end}}
         </div>
     </div>
 </section>

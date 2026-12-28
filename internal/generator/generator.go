@@ -38,6 +38,58 @@ type TemplateData struct {
 	HasFilter   bool
 }
 
+type TagGroup struct {
+	Type  string
+	Title string
+	Tags  []*events.Tag
+}
+
+var tagTypeOrder = []struct {
+	typeName string
+	title    string
+}{
+	{"type", "Veranstaltungstypen"},
+	{"location", "Orte"},
+	{"brand", "Marken/Firmen"},
+}
+
+func (t TemplateData) TagGroups() []TagGroup {
+	if t.Data == nil {
+		return nil
+	}
+
+	tagsByType := make(map[string][]*events.Tag)
+	for _, tag := range t.Data.Tags {
+		tagsByType[tag.Type] = append(tagsByType[tag.Type], tag)
+	}
+
+	groups := make([]TagGroup, 0, len(tagTypeOrder)+1)
+	knownTypes := make(map[string]struct{}, len(tagTypeOrder))
+	for _, group := range tagTypeOrder {
+		knownTypes[group.typeName] = struct{}{}
+		tags := tagsByType[group.typeName]
+		if len(tags) == 0 {
+			continue
+		}
+		groups = append(groups, TagGroup{
+			Type:  group.typeName,
+			Title: group.title,
+			Tags:  tags,
+		})
+	}
+
+	other := make([]*events.Tag, 0)
+	for _, tag := range t.Data.Tags {
+		if _, known := knownTypes[tag.Type]; !known {
+			other = append(other, tag)
+		}
+	}
+	if len(other) > 0 {
+		groups = append(groups, TagGroup{Title: "Sonstiges", Tags: other})
+	}
+	return groups
+}
+
 func (t *TemplateData) SetNameLink(name, link string, baseBreakcrumbs utils.Breadcrumbs, baseUrl utils.Url) {
 	t.Title = name
 	t.Canonical = baseUrl.Join(link)

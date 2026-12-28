@@ -186,6 +186,46 @@ func TestEventTemplateDataNiceTitleEventWithTimeYearNotInTitle(t *testing.T) {
 	}
 }
 
+func TestTemplateDataTagGroups(t *testing.T) {
+	data := &events.Data{Tags: []*events.Tag{
+		{Type: "brand"},
+		{Type: "type"},
+		{Type: "location"},
+		{Type: "type"},
+		{Type: "unknown"},
+		{Type: ""},
+	}}
+	templateData := TemplateData{CommonData: CommonData{Data: data}}
+
+	groups := templateData.TagGroups()
+	wantTypes := []string{"type", "location", "brand", ""}
+	wantTitles := []string{"Veranstaltungstypen", "Orte", "Marken/Firmen", "Sonstiges"}
+	if len(groups) != len(wantTypes) {
+		t.Fatalf("TagGroups() returned %d groups, want %d", len(groups), len(wantTypes))
+	}
+	for i, group := range groups {
+		if group.Type != wantTypes[i] || group.Title != wantTitles[i] {
+			t.Errorf("TagGroups()[%d] = {Type: %q, Title: %q}, want {Type: %q, Title: %q}", i, group.Type, group.Title, wantTypes[i], wantTitles[i])
+		}
+	}
+	if len(groups[0].Tags) != 2 {
+		t.Errorf("TagGroups() type group contains %d tags, want 2", len(groups[0].Tags))
+	}
+	if len(groups[3].Tags) != 2 {
+		t.Errorf("TagGroups() fallback group contains %d tags, want 2", len(groups[3].Tags))
+	}
+}
+
+func TestTemplateDataTagGroupsOmitsEmptyTypes(t *testing.T) {
+	data := &events.Data{Tags: []*events.Tag{{Type: "location"}}}
+	templateData := TemplateData{CommonData: CommonData{Data: data}}
+
+	groups := templateData.TagGroups()
+	if len(groups) != 1 || groups[0].Type != "location" {
+		t.Errorf("TagGroups() = %+v, want only the location group", groups)
+	}
+}
+
 func TestTagTemplateDataNiceTitle(t *testing.T) {
 	tagData := TagTemplateData{
 		TemplateData: TemplateData{
