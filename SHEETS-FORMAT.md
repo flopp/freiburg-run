@@ -36,6 +36,7 @@
 | TAG         | Tag identifier (used for referencing in events). |
 | NAME        | Human-readable tag name. |
 | DESCRIPTION | Description of the tag. |
+| TYPE        | Type metadata of the tag. |
 
 ---
 

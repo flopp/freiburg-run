@@ -24,9 +24,9 @@ func TestLoadSheets_Mock(t *testing.T) {
 			{"2021-01-01", "2021-01-01", "Group A", "GroupA", "", "http://groupa", "desc", "loc", "1,2", "", "tagA"},
 		},
 		"Tags": {
-			{"TAG", "NAME", "DESCRIPTION"},
-			{"tagA", "Tag A", "desc"},
-			{"tagB", "Tag B", "desc"},
+			{"TAG", "NAME", "DESCRIPTION", "TYPE"},
+			{"tagA", "Tag A", "desc", "typeA"},
+			{"tagB", "Tag B", "desc", "typeB"},
 		},
 		"Series": {
 			{"NAME", "DESCRIPTION"},
@@ -58,6 +58,9 @@ func TestLoadSheets_Mock(t *testing.T) {
 	}
 	if len(sheetsData.Tags) != 2 {
 		t.Errorf("Expected 2 tags, got %d", len(sheetsData.Tags))
+	}
+	if sheetsData.Tags[0].Type != "typeA" || sheetsData.Tags[1].Type != "typeB" {
+		t.Errorf("Tag types not loaded correctly: got %q and %q", sheetsData.Tags[0].Type, sheetsData.Tags[1].Type)
 	}
 	if len(sheetsData.Series) != 1 {
 		t.Errorf("Expected 1 series, got %d", len(sheetsData.Series))

@@ -406,6 +406,7 @@ type TagData struct {
 	Tag         string
 	Name        string
 	Description string
+	Type        string
 }
 
 func getTagData(cols map[string]int, row []string) (TagData, error) {
@@ -417,6 +418,7 @@ func getTagData(cols map[string]int, row []string) (TagData, error) {
 		{"TAG", &data.Tag},
 		{"NAME", &data.Name},
 		{"DESCRIPTION", &data.Description},
+		{"TYPE", &data.Type},
 	}
 	if err := extractFields(cols, row, fields); err != nil {
 		return TagData{}, err
@@ -431,7 +433,7 @@ func fetchTags(config utils.Config, sheetName string, sheetsData map[string][][]
 		return nil, fmt.Errorf("sheet '%s' not found", sheetName)
 	}
 
-	requiredHeaders := []string{"TAG", "NAME", "DESCRIPTION"}
+	requiredHeaders := []string{"TAG", "NAME", "DESCRIPTION", "TYPE"}
 	cols, err := googlesheetswrapper.ExtractHeader(sheet, requiredHeaders, true)
 	if err != nil {
 		return nil, fmt.Errorf("fetching sheet '%s': %v", sheetName, err)
@@ -450,6 +452,7 @@ func fetchTags(config utils.Config, sheetName string, sheetsData map[string][][]
 			t := CreateTag(tag)
 			t.Name.Orig = data.Name
 			t.Description = template.HTML(data.Description)
+			t.Type = data.Type
 			tags = append(tags, t)
 		}
 	}

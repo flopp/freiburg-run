@@ -178,8 +178,13 @@ func collectEventTags(tags map[string]*Tag, eventList []*Event) error {
 		}
 
 		event.Tags = make([]*Tag, 0, len(event.RawTags))
+
 		for _, t := range event.RawTags {
-			tag := GetTag(tags, t)
+			tag, found := tags[t]
+			if !found {
+				log.Printf("Event: %s has unknown tag: %s", event.Name.Orig, t)
+				continue
+			}
 			event.Tags = append(event.Tags, tag)
 			switch event.Type {
 			case "event":

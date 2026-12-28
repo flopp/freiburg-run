@@ -9,6 +9,7 @@ import (
 
 type Tag struct {
 	Name        utils.Name
+	Type        string
 	Description template.HTML
 	Events      []*Event
 	EventsOld   []*Event
@@ -16,7 +17,7 @@ type Tag struct {
 }
 
 func CreateTag(name string) *Tag {
-	return &Tag{utils.NewName(name), "", make([]*Event, 0), make([]*Event, 0), make([]*Event, 0)}
+	return &Tag{utils.NewName(name), "", "", make([]*Event, 0), make([]*Event, 0), make([]*Event, 0)}
 }
 
 func (tag *Tag) Slug() string {
@@ -39,11 +40,11 @@ func (tag *Tag) NumGroups() int {
 	return NonSeparators(tag.Groups)
 }
 
-func GetTag(tags map[string]*Tag, name string) *Tag {
+func GetTag(tags map[string]*Tag, name string) (*Tag, bool) {
 	if tag, found := tags[name]; found {
-		return tag
+		return tag, true
 	}
 	tag := CreateTag(name)
 	tags[name] = tag
-	return tag
+	return tag, false
 }
