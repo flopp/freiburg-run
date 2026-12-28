@@ -316,6 +316,20 @@ func (event Event) Lastmod() (time.Time, error) {
 	return event.Time.From, nil
 }
 
+// AddedFormatted returns the "Added" date formatted for display (DD.MM.YYYY),
+// or an empty string if no Added date is set.
+func (event Event) AddedFormatted() string {
+	added := strings.TrimSpace(event.Added)
+	if added == "" {
+		return ""
+	}
+	d, err := utils.ParseDate(added)
+	if err != nil {
+		return ""
+	}
+	return d.Format("02.01.2006")
+}
+
 func (event *Event) CalendarSlug() string {
 	return event.slug("ics")
 }

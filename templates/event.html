@@ -81,6 +81,12 @@
                         <td class="is-w100">{{.Event.Time.Formatted}}{{if .Event.Old}} <span class="has-text-danger">(Vergangenes Event)</span>{{else}}{{if .Event.Calendar}} <div class="calendar-button" data-calendarfile="{{.Event.Calendar}}" data-calendar="{{.Event.CalendarDataICS}}" data-googlecal="{{.Event.CalendarGoogle}}"></div>{{end}}{{end}}</td>
                     </tr>
                     {{end}}
+                    {{if .Event.AddedFormatted}}
+                    <tr>
+                        <th>Hinzugefügt</th>
+                        <td class="is-w100">{{.Event.AddedFormatted}}</td>
+                    </tr>
+                    {{end}}
                     <tr>
                         <th>Ort</th>
                         <td class="is-w100">
