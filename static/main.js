@@ -225,10 +225,9 @@ const similarDistances = function(d1, d2, factor) {
     return ((d1 * (1.0-factor)) <= d2) && (d2 <= (d1 * (1.0+factor)));
 }
 
-const filter = (s, hiddenTags) => {
+const filter = (s) => {
     let shown = 0;
     let hidden = 0;
-    let hiddenTag = 0;
     const info = document.querySelector("#filter-info");
     const needle = s.toLowerCase().trim();
 
@@ -272,24 +271,6 @@ const filter = (s, hiddenTags) => {
             }
             lastSep = el;
         } else {
-            // hide by tag
-            if (hiddenTags.size != 0) {
-                let found = false;
-                el.querySelectorAll("[data-tag]").forEach(tagEl => {
-                    if (tagEl.dataset.tag !== undefined) {
-                        if (hiddenTags.has(tagEl.dataset.tag)) {
-                            found = true;
-                            return;
-                        }
-                    }
-                });
-                if (found) {
-                    hiddenTag++;
-                    el.classList.add("is-hidden");
-                    return;
-                }
-            }
-
             // hide by search
             if (needle != "") {
                 if (needleDistance > -1) {
@@ -353,14 +334,10 @@ const filter = (s, hiddenTags) => {
         lastSep.classList.add("is-hidden");
     }
 
-    if (hidden != 0 || hiddenTag != 0) {
+    if (hidden != 0) {
         let hiddenStr = ""
         if (hidden != 0) {
             hiddenStr = `, ${hidden} ${hidden!=1 ? "Einträge" : "Eintrag"} über Filter versteckt`;
-        }
-        let hiddenTagStr = ""
-        if (hiddenTag != 0) {
-            hiddenTagStr = `, ${hiddenTag} ${hiddenTag!=1 ? "Einträge" : "Eintrag"} über <a href="/tags.html">Kategorien</a> versteckt`;
         }
         let filterStr = "";
         if (needleDistance >= 0) {
@@ -370,7 +347,7 @@ const filter = (s, hiddenTags) => {
             const sanitizedNeedle = needle.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
             filterStr = `Filter nach Name/Ort: "${sanitizedNeedle}"; `;
         }
-        info.innerHTML = `${filterStr}${shown} ${shown!=1 ? "Einträge" : "Eintrag"} angezeigt${hiddenStr}${hiddenTagStr}`;
+        info.innerHTML = `${filterStr}${shown} ${shown!=1 ? "Einträge" : "Eintrag"} angezeigt${hiddenStr}`;
         info.classList.remove("is-hidden");
     } else {
         info.innerHTML = `${shown} ${shown!=1 ? "Einträge" : "Eintrag"}`;
@@ -870,52 +847,19 @@ const main = () => {
     }
 
 
-    // TAG FILTER, LOCAL STORAGE
     const storage = getLocalStorage();
-    const hiddenTags = new Set();
-    if (storage !== null) {
-        let tags = storage.getItem("hiddenTags");
-        if (tags !== null) {
-            tags.split(",").forEach(tag => {
-                tag = tag.trim();
-                if (tag !== "") {
-                    hiddenTags.add(tag);
-                }
-            });
-        }
-    }
-    const tagTable = document.querySelector("#tag-table");
-    if (tagTable !== null) {
-        tagTable.querySelectorAll("[data-tag]").forEach(el => {
-            if (storage !== null) {
-                const tag = el.dataset.tag;
-                el.checked = hiddenTags.has(tag);
-                el.addEventListener('change', (event) => {
-                    if (event.currentTarget.checked) {
-                        hiddenTags.add(tag);
-                    } else {
-                        hiddenTags.delete(tag);
-                    }
-                    const tags = Array.from(hiddenTags).join(",");
-                    storage.setItem("hiddenTags", tags);
-                });
-            } else {
-                el.disabled = true;
-            }
-        });
-    }
 
     // FILTER
     const filterInput = document.querySelector("#filter-input");
     if (filterInput !== null) {
         filterInput.addEventListener('input', (e) => {
-            filter(e.target.value, hiddenTags);
+            filter(e.target.value);
         });
         document.querySelector("#filter-button-cancel").addEventListener('click', (e) => {
             filterInput.value = "";
-            filter("", hiddenTags);
+            filter("");
         });
-        filter("", hiddenTags);
+        filter("");
     }
     const filterToggle = document.querySelector("#toggle-filter");
     const sectionFilter = document.querySelector("#section-filter");

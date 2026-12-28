@@ -67,7 +67,7 @@
                         <th class="w-2em no-border" title="Kategorien">🏷</th>
                         <td class="no-border">
                             <div class="tags">
-                                {{range .Tags}}<a class="tag is-link is-light" href="{{BasePath .Slug}}" data-tag="{{.Name.Sanitized}}">{{.Name.Orig}}</a>{{end}}
+                                {{range .Tags}}<a class="tag is-link is-light" href="{{BasePath .Slug}}">{{.Name.Orig}}</a>{{end}}
                             </div>
                         </td>
                     </tr>{{end}}

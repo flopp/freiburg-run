@@ -54,13 +54,11 @@ This document lists implemented features of the freiburg.run project (website + 
 - Country flag indicators for FR/CH locations.
 - Contextual location distance/direction from configured city center.
 
-### 2.3 Filtering and Category Hiding
+### 2.3 Filtering
 
 - Client-side filter input (name/location search).
 - Numeric distance filter support in list search (e.g. `10`, `10.5`, `10,5`) with +/-10% tolerance.
 - Filter summary text with shown/hidden counters.
-- Per-tag hide controls on the categories page.
-- Persisted hidden tags via Local Storage (`hiddenTags`).
 
 ### 2.4 Maps
 
@@ -117,8 +115,7 @@ This document lists implemented features of the freiburg.run project (website + 
 
 - Central tags page with:
 	- link to each tag page,
-	- current/archive counters,
-	- hide toggle checkbox per tag.
+	- current/archive counters.
 - Tag detail page includes current events plus matching groups.
 - Tag archive page for old events.
 - Cross-link between current and archive views.

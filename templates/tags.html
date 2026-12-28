@@ -11,11 +11,10 @@
 
             <div class="b-table">
                 <div class="table-wrapper">
-                    <table class="table is-fullwidth is-narrow" id="tag-table">
+                    <table class="table is-fullwidth is-narrow">
                         <thead>
                             <tr>
                                 <th>Kategorie</th>
-                                <th>versteckt</th>
                                 <th>aktuell</th>
                                 <th>Archiv</th>
                             </tr>
@@ -25,9 +24,6 @@
                             <tr>
                                 <td>
                                     <a href="{{BasePath .Slug}}">{{.Name.Orig}}</a>
-                                </td>
-                                <td>
-                                    <input type="checkbox" data-tag="{{.Name.Sanitized}}">
                                 </td>
                                 <td>
                                     {{.NumEvents}}

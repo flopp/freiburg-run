@@ -32,7 +32,10 @@ func TestCollectEventTagsWarnsForUnknownTag(t *testing.T) {
 	if got, want := strings.Count(output.String(), "has unknown tag"), 1; got != want {
 		t.Errorf("collectEventTags() logged %d unknown-tag warnings, want %d: %q", got, want, output.String())
 	}
-	if _, found := tags["unknown"]; !found {
-		t.Error("collectEventTags() did not create the unknown tag")
+	if _, found := tags["unknown"]; found {
+		t.Error("collectEventTags() created the unknown tag")
+	}
+	if len(event.Tags) != 1 || event.Tags[0] != tags["known"] {
+		t.Errorf("collectEventTags() attached %d tags, want only the known tag", len(event.Tags))
 	}
 }
