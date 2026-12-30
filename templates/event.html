@@ -44,7 +44,7 @@
             
             {{if .Event.Cancelled}}
             <div class="notification is-danger">
-                Achtung: diese Veranstaltung wurde abgesagt!
+                Achtung: Diese Veranstaltung wurde abgesagt!
             </div>
             {{end}}
 
@@ -70,7 +70,7 @@
                     </tr>
                     {{end}}
                     <tr>
-                        <th>Link</th>
+                        <th>Webseite</th>
                         <td class="is-w100">
                             <a href="{{.Event.MainLink.Url}}" target="_blank">{{.Event.MainLink.Name}}</a>
                         </td>
@@ -160,7 +160,7 @@
                     {{else }}
                         {{if .Event.Meta.Prev}}
                         <tr>
-                            <th>Voriger</th>
+                            <th>Vorheriges Event</th>
                             <td class="is-w100">
                                 <a href="{{BasePath .Event.Meta.Prev.Slug}}">{{.Event.Meta.Prev.Name.Orig}} ({{.Event.Meta.Prev.Time.Formatted}})</a>
                             </td>
@@ -168,7 +168,7 @@
                         {{end}}
                         {{if .Event.Meta.Next}}
                         <tr>
-                            <th>Nächster</th>
+                            <th>Nächstes Event</th>
                             <td class="is-w100">
                                 <a href="{{BasePath .Event.Meta.Next.Slug}}">{{.Event.Meta.Next.Name.Orig}} ({{.Event.Meta.Next.Time.Formatted}})</a>
                             </td>
@@ -177,7 +177,7 @@
                     {{end}}
                     {{if .Event.Meta.UpcomingNear}}
                     <tr>
-                        <th>In der Nähe (5km)</th>
+                        <th>In der Nähe (5 km)</th>
                         <td class="is-w100">
                             <ul>
                                 {{range .Event.Meta.UpcomingNear}}<li><a href="{{BasePath .Slug}}">{{.Name.Orig}} <span class="is-size-7">({{.Time.Formatted}}; {{.Location.Name}})</span></a></li>{{end}}
