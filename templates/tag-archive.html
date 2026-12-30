@@ -15,8 +15,7 @@
                 </p>
     {{end}}
                 <p class="block">
-                    <a href="{{BasePath "/tags.html"}}">Hier geht's zur Liste <b>aller</b> Kategorien</a><br>
-                    <a href="{{BasePath .SlugOther}}">Aktuelle Lauf-Events der Kategorie '{{.Tag.Name.Orig}}'</a>
+                    <a class="button is-light" href="{{BasePath .SlugOther}}">Aktuelle Events der Kategorie '{{.Tag.Name.Orig}}'</a>
                 </p>
             </div>
         </div>
