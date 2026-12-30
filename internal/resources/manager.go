@@ -108,15 +108,16 @@ func (r *ResourceManager) CopyStaticAssets() {
 		Destination string
 	}{
 		{"static/counter.php", "counter.php"},
-		{"static/favicon.png", "favicon.png"},
+		{"static/favicon.svg", "favicon.svg"},
 		{"static/favicon.ico", "favicon.ico"},
+		{"static/96.png", "favicon.png"},
 		{"static/180.png", "apple-touch-icon.png"},
 		{"static/192.png", "android-chrome-192x192.png"},
 		{"static/512.png", "android-chrome-512x512.png"},
 		{"static/freiburg-run.svg", "images/freiburg-run.svg"},
 		{"static/freiburg-run-new.svg", "images/freiburg-run-new.svg"},
 		{"static/freiburg-run-new-blue.svg", "images/freiburg-run-new-blue.svg"},
-		{"static/512.png", "images/512.png"},
+		{"static/full-512.png", "images/512.png"},
 		{"static/marker-grey-icon.png", "images/marker-grey-icon.png"},
 		{"static/marker-grey-icon-2x.png", "images/marker-grey-icon-2x.png"},
 		{"static/marker-green-icon.png", "images/marker-green-icon.png"},
