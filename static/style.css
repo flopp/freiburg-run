@@ -283,26 +283,6 @@ a.no-external::after
     flex-grow: 1;
 }
 
-#snow {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    pointer-events: none;
-    overflow: hidden;
-    z-index: 9999;
-}
-.snowflake {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  background: linear-gradient(white, white);
-  /* Workaround for Chromium's selective color inversion */
-  border-radius: 50%;
-  filter: drop-shadow(0 0 10px white);
-}
-
 .card-icons {
     position: absolute;
     margin-top: -1.5rem;
