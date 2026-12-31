@@ -851,11 +851,6 @@ func (g Generator) Generate(eventsData events.Data) error {
 		if err := utils.ExecuteTemplate(g.config, "tag-archive", g.out.Join(slug), tagdata.BasePath, tagdata); err != nil {
 			return fmt.Errorf("render tag template to %q: %w", g.out.Join(slug), err)
 		}
-		lastmod, err = latestLastmod(tag.EventsOld)
-		if err != nil {
-			return fmt.Errorf("get lastmod for archived tag %q: %w", tag.Name.Orig, err)
-		}
-		sitemap.AddWithLastmod(slug, slug, tag.Name.Orig+" (Archiv)", "Kategorien", lastmod)
 	}
 
 	// Special rendering of the "traillauf" (+ related) tag
@@ -867,7 +862,7 @@ func (g Generator) Generate(eventsData events.Data) error {
 	}
 
 	// Render series
-	renderSeries := func(series []*events.Serie) error {
+	renderSeries := func(series []*events.Serie, addToSitemap bool) error {
 		seriedata := SerieTemplateData{
 			TemplateData{
 				commondata,
@@ -890,18 +885,20 @@ func (g Generator) Generate(eventsData events.Data) error {
 			if err := utils.ExecuteTemplate(g.config, "serie", g.out.Join(slug), seriedata.BasePath, seriedata); err != nil {
 				return fmt.Errorf("render serie template to %q: %w", g.out.Join(slug), err)
 			}
-			lastmod, err := latestLastmod(s.Events, s.EventsOld, s.Groups)
-			if err != nil {
-				return fmt.Errorf("get lastmod for series %q: %w", s.Name.Orig, err)
+			if addToSitemap {
+				lastmod, err := latestLastmod(s.Events, s.EventsOld, s.Groups)
+				if err != nil {
+					return fmt.Errorf("get lastmod for series %q: %w", s.Name.Orig, err)
+				}
+				sitemap.AddWithLastmod(slug, slug, s.Name.Orig, "Serien", lastmod)
 			}
-			sitemap.AddWithLastmod(slug, slug, s.Name.Orig, "Serien", lastmod)
 		}
 		return nil
 	}
-	if err := renderSeries(eventsData.Series); err != nil {
+	if err := renderSeries(eventsData.Series, true); err != nil {
 		return fmt.Errorf("render series: %w", err)
 	}
-	if err := renderSeries(eventsData.SeriesOld); err != nil {
+	if err := renderSeries(eventsData.SeriesOld, false); err != nil {
 		return fmt.Errorf("render old series: %w", err)
 	}
 

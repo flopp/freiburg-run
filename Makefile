@@ -42,9 +42,9 @@ checklinks:
 .phony: sync
 sync: .repo/.git/config .bin/generate-linux
 	(cd .repo && git pull --quiet)
-	rsync -a config.json scripts/cronjob.sh .bin/generate-linux echeclus.uberspace.de:packages/freiburg.run/
+	rsync -a config.json scripts/cronjob.sh scripts/cleanup.sh .bin/generate-linux echeclus.uberspace.de:packages/freiburg.run/
 	rsync -a .repo/ echeclus.uberspace.de:packages/freiburg.run/repo
-	ssh echeclus.uberspace.de chmod +x packages/freiburg.run/cronjob.sh packages/freiburg.run/generate-linux
+	ssh echeclus.uberspace.de chmod +x packages/freiburg.run/cronjob.sh packages/freiburg.run/cleanup.sh packages/freiburg.run/generate-linux
 
 .phony: run-script
 run-script: sync
@@ -53,6 +53,12 @@ run-script: sync
 .phony: run-remote
 run-remote: sync
 	ssh echeclus.uberspace.de packages/freiburg.run/cronjob.sh
+
+.phony: cleanup-remote
+cleanup-remote:
+	rsync -a scripts/cleanup.sh echeclus.uberspace.de:packages/freiburg.run/
+	ssh echeclus.uberspace.de chmod +x packages/freiburg.run/cleanup.sh
+	ssh -t echeclus.uberspace.de packages/freiburg.run/cleanup.sh
 
 .phony: lint
 lint:
