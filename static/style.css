@@ -512,7 +512,7 @@ a.no-external::after
     background-color: white;
     margin: 0.2rem;
     min-width: 4rem;
-    border-radius: 0.75rem;
+    border-radius: 0.55rem;
     position: relative;
     overflow: hidden;
     box-shadow: 0 1px 5px #0003;
