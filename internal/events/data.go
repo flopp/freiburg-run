@@ -229,7 +229,7 @@ func (data *Data) collectTags(today time.Time) error {
 		tag.EventsOld = AddMonthSeparatorsDescending(tag.EventsOld)
 		tagsList = append(tagsList, tag)
 	}
-	sort.Slice(tagsList, func(i, j int) bool { return tagsList[i].Name.Sanitized < tagsList[j].Name.Sanitized })
+	sort.Slice(tagsList, func(i, j int) bool { return tagsList[i].Name.Orig < tagsList[j].Name.Orig })
 	data.Tags = tagsList
 	return nil
 }
